@@ -1,0 +1,8 @@
+# Local authoring notes, skills, and generated graphify cache
+PROMPT_CARBON_HIGH.md
+skills/
+graphify-out/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

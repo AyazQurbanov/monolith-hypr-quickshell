@@ -1,0 +1,33 @@
+# EndeavourOS Monolith — minimal package manifest
+# Install official packages:
+#   grep -vE '^\s*(#|\[|$)' packages.txt | sed '/^# --- AUR ---$/,$d'
+# Or see README.md for exact one-liners.
+
+# [pacman — official Arch repositories]
+hyprland
+hyprlock
+hypridle
+xdg-desktop-portal-hyprland
+qt6-base
+qt6-declarative
+qt6-wayland
+qt6-svg
+foot
+fuzzel
+swaybg
+python-pillow
+grim
+slurp
+wl-clipboard
+libnotify
+pipewire
+wireplumber
+upower
+brightnessctl
+networkmanager
+ttf-jetbrains-mono
+ttf-jetbrains-mono-nerd
+inter-font
+
+# [AUR — install via yay on EndeavourOS]
+# yay -S --needed quickshell-git
