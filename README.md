@@ -73,6 +73,20 @@
 - **Мониторы:** по умолчанию в `hypr/hyprland.conf` стоит автоопределение `monitor = , preferred, auto, 1`, а `quickshell/Bar.qml` автоматически создаёт панель на каждом экране через `Variants { model: Quickshell.screens }`. Для фиксированной геометрии замените строку `monitor` на вывод из `hyprctl monitors` (например, `monitor = DP-1, 2560x1440@144, 0x0, 1`).
 - **Раскладка:** секция `input` в `hypr/hyprland.conf` (`kb_layout = us,ru`, `kb_options = grp:alt_shift_toggle`). Для переключения по `CapsLock` замените на `grp:caps_toggle`.
 
+## Тема GRUB2 (`grub/monolith/`)
+
+Если на EndeavourOS используется **GRUB2** (а не `systemd-boot`), доступна строгая тема загрузчика в той же `0px` палитре (`#101010` фон, `#181818` окно меню с `1px` рамкой `#D4D4D4`, инверсная строка выбора `#E5E5E5` с текстом `#101010`, без иконок и скруглений):
+
+```bash
+./grub/install-grub-theme.sh --self-test
+./grub/install-grub-theme.sh --dry-run
+sudo ./grub/install-grub-theme.sh                 # чистый монохром #101010
+sudo ./grub/install-grub-theme.sh --sync-palette  # перенести текущую палитру из quickshell/palette.json
+sudo ./grub/install-grub-theme.sh --uninstall     # удалить тему и вернуть прежний GRUB
+```
+
+Установщик автоматически создаёт бэкап `/etc/default/grub.monolith-backup-<timestamp>`, собирает `.pf2`-шрифты из `JetBrainsMono-Regular.ttf` (через `grub-mkfont`) и безопасно прерывается на системах с `systemd-boot`.
+
 ## Откат из резервной копии
 
 Если `install.sh` заменил прежние конфиги, он вывел путь `~/.config/.monolith-backup-<timestamp>`. Для полного отката:

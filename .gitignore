@@ -2,6 +2,20 @@
 PROMPT_CARBON_HIGH.md
 skills/
 graphify-out/
+
+# Generated GRUB bitmap fonts (built locally via grub-mkfont on target machine)
+grub/**/*.pf2
+
+# Secrets, tokens, keys, and local backups (defense-in-depth)
+.env
+.env.*
+*.pem
+*.key
+*.secret
+*token*
+.monolith-backup-*
+
+# Runtime / OS artifacts
 __pycache__/
 *.pyc
 .DS_Store
