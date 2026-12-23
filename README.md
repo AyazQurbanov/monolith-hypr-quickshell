@@ -1,101 +1,162 @@
-# EndeavourOS Monolith — Hyprland 0.53+ & Quickshell
+<div align="center">
 
-Повседневный минималистичный райс для **EndeavourOS** со строгой геометрией `0px`, непрозрачными матовыми поверхностями (`opacity = 1.0`, без blur, теней и градиентов) и единой монохромной палитрой с проверенным WCAG-контрастом.
+# MONOLITH — Hyprland 0.53+ & Quickshell
 
-## Палитра и инварианты
+**Strict `0px` solid-monotone EndeavourOS desktop rice with wallpaper-adaptive WCAG palette and matching GRUB2 theme.**
 
-| Токен | Hex | Назначение | Контраст |
+![EndeavourOS](https://img.shields.io/badge/EndeavourOS-Rolling-181818?style=flat-square&labelColor=101010&color=333333)
+![Hyprland](https://img.shields.io/badge/Hyprland-0.53%2B%20match%3A-181818?style=flat-square&labelColor=101010&color=333333)
+![Quickshell](https://img.shields.io/badge/Quickshell-Qt6%20Native-181818?style=flat-square&labelColor=101010&color=333333)
+![Geometry](https://img.shields.io/badge/Geometry-0px%20%7C%201px%20border-181818?style=flat-square&labelColor=101010&color=333333)
+![WCAG](https://img.shields.io/badge/Contrast-5.9%3A1%20--%2015.8%3A1-181818?style=flat-square&labelColor=101010&color=333333)
+
+<br/>
+
+![Monolith Desktop — 1920x1080 Full HD](assets/preview-desktop.png)
+
+</div>
+
+---
+
+## Core Design & Architecture
+
+- **Sharp `0px` geometry, opaque surfaces (`opacity = 1.0`):** zero rounding, zero blur, zero drop shadows, zero gradients. Hierarchy comes strictly from surface steps and `1px` hairline borders (`#333333` inactive, `#D4D4D4` active focus).
+- **Hyprland 0.53+ native rules:** modern `windowrule` / `layerrule` `match:` syntax (`blur off`, `no_anim on`, explicit boolean states) — zero deprecated `windowrulev2`.
+- **Native Quickshell Qt6 services (zero polling loops):** `Pipewire` + `PwObjectTracker`, `UPower.displayDevice` (auto-hides on desktops without battery), `NotificationServer` + DND, `SystemTray` with `QsMenuAnchor`, socket2 `activelayout` (`EN`/`RU`), `nmcli monitor` event stream, and `IpcHandler` controls.
+- **Wallpaper-adaptive monotone palette:** extracts the dominant hue from any wallpaper (`PNG`/`PPM` stdlib, `JPEG`/`WebP` via Pillow/`ffmpeg`/`magick`), enforces WCAG contrast floors mathematically, and hot-reloads `quickshell/Theme.qml` live via `FileView`, syncing `hypr/colors.conf`, `foot/foot.ini`, and `fuzzel/fuzzel.ini`.
+- **End-to-end surface parity:** `foot` (1.20+ `[colors-dark]`), `fuzzel`, `hyprlock` (square `0px` password dots), `hypridle`, `slurp`, and a matching `0px` **GRUB2** theme (`grub/monolith/`).
+
+---
+
+## Previews (16:9 Full HD · 1920×1080)
+
+### Wallpaper-Adaptive Mode (`SUPER + W`), Fuzzel, PowerMenu & Invariant Critical `#9E2A2B`
+
+![Wallpaper-Adaptive Desktop — 1920x1080 Full HD](assets/preview-adaptive.png)
+
+### Matching GRUB2 Bootloader (`grub/monolith/`)
+
+![GRUB2 Monolith Bootloader — 1920x1080 Full HD](assets/preview-grub.png)
+
+---
+
+## Palette & Verified Contrast
+
+Canonical source of truth: [`quickshell/Theme.qml`](quickshell/Theme.qml) + [`quickshell/palette.json`](quickshell/palette.json) (mirrored into [`hypr/colors.conf`](hypr/colors.conf), [`foot/foot.ini`](foot/foot.ini), [`fuzzel/fuzzel.ini`](fuzzel/fuzzel.ini), and [`grub/monolith/theme.txt`](grub/monolith/theme.txt)).
+
+| Token | Default Hex | Role | Verified WCAG Contrast |
 | --- | --- | --- | --- |
-| `bg` | `#101010` | Базовый фон, панель, терминал, обои, lockscreen | — |
-| `surface` | `#181818` | Уведомления, OSD, лаунчер, меню питания | — |
-| `surfaceRaised` | `#222222` | Hover, активная строка, поля ввода | — |
-| `border` | `#333333` | Неактивная рамка и разделители `1px` | 1.51:1 (декор) |
-| `borderActive` | `#D4D4D4` | Активное окно и видимый фокус `1px` | 12.84:1 к `bg` |
-| `fg` | `#EAEAEA` | Основной текст и активные SVG-иконки | 15.82:1 к `bg` |
-| `fgMuted` | `#9E9E9E` | Вторичные подписи, пустые воркспейсы | ≥5.94:1 |
-| `accent` | `#E5E5E5` | Инверсное выделение (текст `#101010`) | 15.11:1 |
-| `urgentBg` | `#9E2A2B` | Только батарея ≤10%, `critical` и подтверждение Reboot/Shutdown | 6.19:1 с `fg` |
+| `bg` | `#101010` | Base floor, top bar, terminal, wallpaper, lockscreen, GRUB | — |
+| `surface` | `#181818` | Popups, notifications, OSD, launcher, PowerMenu, GRUB box | — |
+| `surfaceRaised` | `#222222` | Hover, active list item, focused controls | — |
+| `border` | `#333333` | Inactive `1px` hairline separator | `1.51:1` (structural hairline) |
+| `borderActive` | `#D4D4D4` | Active window border & keyboard focus ring | `12.84:1` vs `bg` |
+| `fg` | `#EAEAEA` | Primary text & rectilinear `14x14` inline SVG icons | `15.82:1` vs `bg` · `14.76:1` vs `surface` |
+| `fgMuted` | `#9E9E9E` | Secondary metadata & empty workspaces | `5.94:1` vs `surfaceRaised` |
+| `accent` | `#E5E5E5` | Inverted fill (active workspace, fuzzel/GRUB selection, text `#101010`) | `15.11:1` with `bg` text |
+| `urgentBg` | `#9E2A2B` | **Only** battery `<= 10%`, `urgency=critical`, and Reboot/Shutdown confirm | `6.19:1` with `fg` text |
 
-Единый источник токенов: `quickshell/Theme.qml` (зеркало для Hyprland/hyprlock — `hypr/colors.conf`, для терминала — `foot/foot.ini`, для лаунчера — `fuzzel/fuzzel.ini`).
+---
 
-## Установка на EndeavourOS
+## Installation (EndeavourOS)
 
-1. **Пакеты** (см. `packages.txt`; не ставьте и не запускайте `dunst`/`mako`/`waybar` параллельно с Quickshell):
-   ```bash
-   sudo pacman -S --needed hyprland hyprlock hypridle xdg-desktop-portal-hyprland \
-     qt6-base qt6-declarative qt6-wayland qt6-svg foot fuzzel swaybg grim slurp \
-     wl-clipboard libnotify pipewire wireplumber upower brightnessctl networkmanager \
-     ttf-jetbrains-mono ttf-jetbrains-mono-nerd inter-font
-   yay -S --needed quickshell-git
-   ```
+### 1. Packages
 
-2. **Проверка плана и деплой конфигов** (существующие каталоги в `~/.config` автоматически сохраняются в `~/.config/.monolith-backup-<timestamp>`):
-   ```bash
-   ./install.sh --self-test
-   ./install.sh --dry-run
-   ./install.sh --symlink        # или ./install.sh --copy
-   ```
+See [`packages.txt`](packages.txt). Do **not** run `dunst`, `mako`, or `waybar` alongside Quickshell.
 
-## Горячие клавиши (`hypr/keybinds.conf`)
+```bash
+sudo pacman -S --needed hyprland hyprlock hypridle xdg-desktop-portal-hyprland \
+  qt6-base qt6-declarative qt6-wayland qt6-svg foot fuzzel swaybg python-pillow \
+  grim slurp wl-clipboard libnotify pipewire wireplumber upower brightnessctl \
+  networkmanager ttf-jetbrains-mono ttf-jetbrains-mono-nerd inter-font
 
-| Комбинация | Действие |
-| --- | --- |
-| `SUPER + Return` | Терминал `foot` |
-| `SUPER + D` / `SUPER + Space` | Лаунчер `fuzzel` |
-| `SUPER + Q` | Закрыть активное окно |
-| `SUPER + H/J/K/L` или стрелки | Перемещение фокуса |
-| `SUPER + Shift + H/J/K/L` или стрелки | Перемещение окна |
-| `SUPER + Alt + H/J/K/L` / `SUPER + Ctrl + стрелки` | Изменение размера окна |
-| `SUPER + 1..9` / `SUPER + Shift + 1..9` | Переключить воркспейс / перенести окно |
-| `SUPER + S` / `SUPER + Shift + S` | Показать scratchpad / убрать окно в scratchpad |
-| `SUPER + V` / `SUPER + F` | Floating / Fullscreen |
-| `Alt + Shift` (или клик по `EN`/`RU` в баре) | Переключение раскладки `us,ru` |
-| `Print` / `SUPER + Shift + P` | Скриншот области (`grim` + `slurp` + `wl-copy`) |
-| `Shift + Print` | Скриншот всего экрана |
-| `SUPER + N` / `SUPER + Shift + N` | Режим DND / закрыть все уведомления |
-| `SUPER + Ctrl + L` | Мгновенная блокировка (`hyprlock`) |
-| `SUPER + Escape` / `SUPER + Shift + E` | Меню питания (`Esc`, стрелки/`HJKL`, `1..4`, `Enter`) |
-| `SUPER + W` / `SUPER + Shift + W` | Выбор обоев + пересчёт палитры (`fuzzel`) / откат в `#101010` |
-| `XF86Audio*` / `XF86MonBrightness*` | Громкость (`wpctl`) и яркость (`qs ipc call brightness up/down`) с OSD |
+yay -S --needed quickshell-git
+```
 
-## Адаптация цветов под обои
+### 2. Deploy Dotfiles (Idempotent + Automatic Backup)
 
-Скрипт `scripts/set-wallpaper.sh` принимает картинку, извлекает доминирующий оттенок через `scripts/apply-wallpaper-theme.py` (с приглушённой монохромной тонировкой и проверкой WCAG-контраста) и синхронно обновляет `quickshell/palette.json` (живой hot-reload через `FileView`), `hypr/colors.conf` (`hyprctl reload`), `foot/foot.ini` и `fuzzel/fuzzel.ini`:
+Existing folders in `~/.config` are backed up to `~/.config/.monolith-backup-<timestamp>` before replacement.
+
+```bash
+git clone https://github.com/AyazQurbanov/monolith-hypr-quickshell.git
+cd monolith-hypr-quickshell
+
+./install.sh --self-test      # verify backup, deploy, and idempotency in a temp dir
+./install.sh --dry-run        # preview planned changes without touching ~/.config
+./install.sh --symlink        # deploy via symlinks (or use --copy)
+```
+
+### 3. Wallpaper-Adaptive Colors
 
 ```bash
 ~/.config/hypr-scripts/set-wallpaper.sh ~/Pictures/Wallpapers/my-wall.png
-~/.config/hypr-scripts/set-wallpaper.sh --pick    # выбрать через fuzzel (SUPER + W)
-~/.config/hypr-scripts/set-wallpaper.sh --reset   # вернуть чистый монохром #101010
+~/.config/hypr-scripts/set-wallpaper.sh --pick    # choose via fuzzel (SUPER + W)
+~/.config/hypr-scripts/set-wallpaper.sh --reset   # restore pure #101010 (SUPER + Shift + W)
 ```
 
-## Быстрая настройка мониторов и раскладки
+### 4. GRUB2 Theme (Optional — GRUB Systems Only)
 
-- **Мониторы:** по умолчанию в `hypr/hyprland.conf` стоит автоопределение `monitor = , preferred, auto, 1`, а `quickshell/Bar.qml` автоматически создаёт панель на каждом экране через `Variants { model: Quickshell.screens }`. Для фиксированной геометрии замените строку `monitor` на вывод из `hyprctl monitors` (например, `monitor = DP-1, 2560x1440@144, 0x0, 1`).
-- **Раскладка:** секция `input` в `hypr/hyprland.conf` (`kb_layout = us,ru`, `kb_options = grp:alt_shift_toggle`). Для переключения по `CapsLock` замените на `grp:caps_toggle`.
-
-## Тема GRUB2 (`grub/monolith/`)
-
-Если на EndeavourOS используется **GRUB2** (а не `systemd-boot`), доступна строгая тема загрузчика в той же `0px` палитре (`#101010` фон, `#181818` окно меню с `1px` рамкой `#D4D4D4`, инверсная строка выбора `#E5E5E5` с текстом `#101010`, без иконок и скруглений):
+Automatically backs up `/etc/default/grub`, compiles `JetBrains Mono` `.pf2` fonts via `grub-mkfont` when available, and aborts cleanly on `systemd-boot` installs.
 
 ```bash
 ./grub/install-grub-theme.sh --self-test
 ./grub/install-grub-theme.sh --dry-run
-sudo ./grub/install-grub-theme.sh                 # чистый монохром #101010
-sudo ./grub/install-grub-theme.sh --sync-palette  # перенести текущую палитру из quickshell/palette.json
-sudo ./grub/install-grub-theme.sh --uninstall     # удалить тему и вернуть прежний GRUB
+sudo ./grub/install-grub-theme.sh                 # default #101010 monochrome
+sudo ./grub/install-grub-theme.sh --sync-palette  # match current quickshell/palette.json
+sudo ./grub/install-grub-theme.sh --uninstall     # remove theme & restore /etc/default/grub
 ```
 
-Установщик автоматически создаёт бэкап `/etc/default/grub.monolith-backup-<timestamp>`, собирает `.pf2`-шрифты из `JetBrainsMono-Regular.ttf` (через `grub-mkfont`) и безопасно прерывается на системах с `systemd-boot`.
+---
 
-## Откат из резервной копии
+## Keybinds (`hypr/keybinds.conf`)
 
-Если `install.sh` заменил прежние конфиги, он вывел путь `~/.config/.monolith-backup-<timestamp>`. Для полного отката:
+| Shortcut | Action |
+| --- | --- |
+| `SUPER + Return` | Open `foot` terminal |
+| `SUPER + D` / `SUPER + Space` | Open `fuzzel` launcher |
+| `SUPER + Q` | Close active window |
+| `SUPER + H/J/K/L` or Arrows | Move focus |
+| `SUPER + Shift + H/J/K/L` or Arrows | Move window |
+| `SUPER + Alt + H/J/K/L` / `SUPER + Ctrl + Arrows` | Resize active window |
+| `SUPER + 1..9` / `SUPER + Shift + 1..9` | Switch workspace / move window |
+| `SUPER + S` / `SUPER + Shift + S` | Toggle scratchpad / send window to scratchpad |
+| `SUPER + V` / `SUPER + F` | Floating / Fullscreen |
+| `Alt + Shift` (or click `EN`/`RU` in bar) | Switch `us,ru` layout |
+| `SUPER + W` / `SUPER + Shift + W` | Pick wallpaper & recolor theme / reset `#101010` |
+| `Print` / `SUPER + Shift + P` | Area screenshot (`grim` + `slurp` + `wl-copy`) |
+| `Shift + Print` | Full-screen screenshot |
+| `SUPER + N` / `SUPER + Shift + N` | Toggle DND / dismiss all notifications |
+| `SUPER + Ctrl + L` | Lock session (`hyprlock`) |
+| `SUPER + Escape` / `SUPER + Shift + E` | Open `PowerMenu` (`Esc`, Arrows/`HJKL`, `1..4`, `Enter`) |
+| `XF86Audio*` / `XF86MonBrightness*` | PipeWire volume (`wpctl`) & brightness (`qs ipc`) with OSD |
 
-```bash
-BACKUP=~/.config/.monolith-backup-<timestamp>
-for item in hypr hypr-scripts quickshell foot fuzzel; do
-  rm -rf ~/.config/"$item"
-  [ -e "$BACKUP/$item" ] && mv "$BACKUP/$item" ~/.config/"$item"
-done
-hyprctl reload
+---
+
+## Repository Structure
+
+```text
+.
+├── assets/                   # 1920x1080 16:9 FHD previews
+├── hypr/                     # Hyprland 0.53+ (hyprland, colors, rules, keybinds, hyprlock, hypridle)
+├── quickshell/               # Qt6 shell (Theme, ShellState, palette.json, Bar, Osd, Notifications, PowerMenu)
+├── foot/                     # Wayland-native terminal (foot 1.20+ [colors-dark])
+├── fuzzel/                   # 0px solid Wayland launcher
+├── grub/                     # 0px GRUB2 Monolith theme, asset generator & safe installer
+├── scripts/                  # set-wallpaper.sh, apply-wallpaper-theme.py, screenshot.sh
+├── packages.txt              # Minimal EndeavourOS pacman + AUR manifest
+└── install.sh                # Idempotent installer with --dry-run, backup, --symlink/--copy, --self-test
 ```
+
+## Customization & Rollback
+
+- **Monitors:** [`hypr/hyprland.conf`](hypr/hyprland.conf) defaults to `monitor = , preferred, auto, 1`, and [`quickshell/Bar.qml`](quickshell/Bar.qml) spawns one bar per screen via `Variants { model: Quickshell.screens }`. Pin a specific monitor using output from `hyprctl monitors`.
+- **Keyboard layout:** edit `kb_layout` / `kb_options` in [`hypr/hyprland.conf`](hypr/hyprland.conf) (e.g., `grp:caps_toggle`).
+- **Rollback dotfiles:**
+  ```bash
+  BACKUP=~/.config/.monolith-backup-<timestamp>
+  for item in hypr hypr-scripts quickshell foot fuzzel; do
+    rm -rf ~/.config/"$item"
+    [ -e "$BACKUP/$item" ] && mv "$BACKUP/$item" ~/.config/"$item"
+  done
+  hyprctl reload
+  ```
